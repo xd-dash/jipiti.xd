@@ -1,4 +1,4 @@
-name: Static qualification
+name: Static and protocol qualification
 on:
   push:
   pull_request:
@@ -15,3 +15,27 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm run check
+      - name: Qualify live MCP initialization
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run serve >"$RUNNER_TEMP/jipiti-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; cat "$RUNNER_TEMP/jipiti-server.log"' EXIT
+          ready=false
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:3001/healthz | grep -qx ok; then
+              ready=true
+              break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then break; fi
+            sleep 0.5
+          done
+          test "$ready" = true || { echo "::error::MCP server did not become ready"; exit 1; }
+          curl --fail --silent --show-error --max-time 15 \
+            -H 'Content-Type: application/json' \
+            -H 'Accept: application/json, text/event-stream' \
+            -H 'MCP-Protocol-Version: 2025-06-18' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"jipiti-smoke","version":"0.1.0"}}}' \
+            http://127.0.0.1:3001/mcp | grep -q 'jipiti.xd'
+          echo 'MCP initialize=PASS' >>"$GITHUB_STEP_SUMMARY"
