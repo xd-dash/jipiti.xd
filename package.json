@@ -1,0 +1,34 @@
+{
+  "name": "jipiti.xd",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP Apps conversation-continuation qualification harness",
+  "scripts": {
+    "build": "tsc --noEmit && cross-env INPUT=mcp-app.html vite build",
+    "serve": "tsx main.ts",
+    "dev": "npm run build && npm run serve",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "check": "npm run build && npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.1.2",
+    "@modelcontextprotocol/client": "^2.0.0",
+    "@modelcontextprotocol/server": "^2.0.0",
+    "@modelcontextprotocol/node": "^2.0.0",
+    "@modelcontextprotocol/express": "^2.0.0",
+    "express": "^5.1.0",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.0",
+    "vite-plugin-singlefile": "^2.3.0",
+    "cross-env": "^10.1.0",
+    "tsx": "^4.20.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
